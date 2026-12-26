@@ -1,0 +1,16 @@
+name: Recettes
+version: "0.1.0"
+slug: recettes
+description: Recettes du foyer, menu de la semaine et courses Chronodrive
+image: ghcr.io/demas59/recettes
+url: https://github.com/demas59/chrono-recette
+arch:
+  - amd64
+homeassistant: "2026.12.0" # Première version à garantir X-Forwarded-Prefix.
+ingress: true
+ingress_port: 8099
+ingress_stream: true # Photos : transmises au fil de l'eau.
+panel_icon: mdi:silverware-fork-knife
+panel_admin: false # Visible par tous les utilisateurs du foyer.
+watchdog: http://[HOST]:[PORT:8099]/sante
+backup: cold # Arrêt pendant la sauvegarde : la base copiée est toujours cohérente.

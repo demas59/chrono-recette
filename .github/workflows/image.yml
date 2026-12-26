@@ -1,0 +1,68 @@
+name: Image
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - { dossier: server, commande: npm run lint && npm test && npm run build }
+          - { dossier: web, commande: npx ng test --watch=false && npm run build }
+    defaults:
+      run:
+        working-directory: recettes/${{ matrix.dossier }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: recettes/${{ matrix.dossier }}/package-lock.json
+      - run: npm ci
+      - run: ${{ matrix.commande }}
+
+  image:
+    needs: tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - id: app
+        run: |
+          echo "version=$(sed -nE 's/^version: "(.*)"$/\1/p' recettes/config.yaml)" >> "$GITHUB_OUTPUT"
+          echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/recettes" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with:
+          context: recettes
+          load: true
+          tags: ${{ steps.app.outputs.image }}:${{ steps.app.outputs.version }}
+          build-args: BUILD_VERSION=${{ steps.app.outputs.version }}
+          labels: |
+            io.hass.type=app
+            io.hass.arch=amd64
+            io.hass.version=${{ steps.app.outputs.version }}
+      - name: Vérifier que l'image démarre et refuse les accès directs
+        env:
+          IMAGE: ${{ steps.app.outputs.image }}:${{ steps.app.outputs.version }}
+        run: |
+          docker run -d --init --name essai -p 8099:8099 "$IMAGE"
+          curl -sf --retry 15 --retry-delay 1 --retry-all-errors http://localhost:8099/sante || { docker logs essai; exit 1; }
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8099/)" = 403
+      - if: github.event_name == 'push'
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - if: github.event_name == 'push'
+        run: docker push "${{ steps.app.outputs.image }}:${{ steps.app.outputs.version }}"
