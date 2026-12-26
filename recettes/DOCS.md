@@ -10,6 +10,12 @@ Si elle n'y apparaît pas, activez « Afficher dans la barre latérale » sur sa
 - Les photos sont réduites sur le téléphone avant l'envoi, sans leur position GPS.
 - Dans une recette, les boutons − et + recalculent les quantités sans modifier la recette.
 
+## Importer depuis Marmiton
+
+Dans « Nouvelle recette », collez le lien d'une recette Marmiton, puis « Importer ».
+Rien n'est enregistré avant votre relecture. Seules les adresses de recettes `marmiton.org` sont acceptées.
+Les recettes importées restent chez vous et gardent un lien vers la page d'origine.
+
 ## Ingrédients de placard
 
 Dans « Ingrédients », cochez ce que vous avez toujours chez vous.

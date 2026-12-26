@@ -2,7 +2,7 @@ import { ConflictException, Injectable, NotFoundException } from '@nestjs/common
 import { BaseService } from '../base/base.service.js';
 import { IngredientsService } from '../ingredients/ingredients.service.js';
 import { PhotosService } from '../photos/photos.service.js';
-import { MAX_PHOTOS, type RecetteACreer, type RecetteAModifier } from './schema.js';
+import { type ContenuRecette, MAX_PHOTOS, type RecetteACreer, type RecetteAModifier } from './schema.js';
 
 @Injectable()
 export class RecettesService {
@@ -26,13 +26,14 @@ export class RecettesService {
 
   lire(id: number) {
     const { db } = this.base;
-    const recette = db.prepare('SELECT id, nom, portions, revision FROM recette WHERE id = ?').get(id);
+    const recette = db.prepare('SELECT id, nom, portions, revision, source FROM recette WHERE id = ?').get(id);
     if (!recette) throw new NotFoundException("Cette recette n'existe plus.");
     return {
       id: Number(recette.id),
       nom: String(recette.nom),
       portions: Number(recette.portions),
       revision: Number(recette.revision),
+      source: recette.source as string | null,
       ingredients: db
         .prepare(
           `SELECT i.nom, i.de_placard, ri.quantite, ri.unite
@@ -54,8 +55,8 @@ export class RecettesService {
   creer(recette: RecetteACreer) {
     const id = this.base.transaction(() => {
       const { lastInsertRowid } = this.base.db
-        .prepare('INSERT INTO recette (nom, portions) VALUES (?, ?)')
-        .run(recette.nom, recette.portions);
+        .prepare('INSERT INTO recette (nom, portions, source) VALUES (?, ?, ?)')
+        .run(recette.nom, recette.portions, recette.source);
       this.ecrireContenu(Number(lastInsertRowid), recette);
       return Number(lastInsertRowid);
     });
@@ -119,7 +120,7 @@ export class RecettesService {
     return this.base.db.prepare('SELECT id FROM photo WHERE recette_id = ? ORDER BY position').all(id).map((l) => String(l.id));
   }
 
-  private ecrireContenu(id: number, { ingredients, etapes }: RecetteACreer) {
+  private ecrireContenu(id: number, { ingredients, etapes }: ContenuRecette) {
     const ligne = this.base.db.prepare(
       'INSERT INTO recette_ingredient (recette_id, position, ingredient_id, quantite, unite) VALUES (?, ?, ?, ?, ?)',
     );

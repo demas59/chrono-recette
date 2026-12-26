@@ -1,5 +1,9 @@
 # Versions
 
+## 0.3.0
+
+- Import d'une recette depuis un lien Marmiton, photo comprise, avec relecture avant l'enregistrement.
+
 ## 0.2.0
 
 - Recettes : ingrédients, étapes, photos et portions, à créer et modifier depuis le téléphone.

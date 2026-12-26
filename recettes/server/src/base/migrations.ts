@@ -40,4 +40,6 @@ export const migrations: string[] = [
      position INTEGER NOT NULL
    ) STRICT;
    CREATE INDEX photo_par_recette ON photo (recette_id, position);`,
+
+  `ALTER TABLE recette ADD COLUMN source TEXT;`,
 ];

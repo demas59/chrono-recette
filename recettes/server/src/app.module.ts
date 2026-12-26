@@ -2,6 +2,8 @@ import { type DynamicModule, Module } from '@nestjs/common';
 import { BaseService } from './base/base.service.js';
 import type { Configuration } from './configuration.js';
 import { EtatController } from './etat/etat.controller.js';
+import { ImportationController } from './importation/importation.controller.js';
+import { ImportationService } from './importation/importation.service.js';
 import { IngredientsController } from './ingredients/ingredients.controller.js';
 import { IngredientsService } from './ingredients/ingredients.service.js';
 import { CONFIGURATION } from './jetons.js';
@@ -15,13 +17,14 @@ export class AppModule {
   static avec(configuration: Configuration): DynamicModule {
     return {
       module: AppModule,
-      controllers: [EtatController, RecettesController, IngredientsController, PhotosController],
+      controllers: [EtatController, RecettesController, IngredientsController, PhotosController, ImportationController],
       providers: [
         { provide: CONFIGURATION, useValue: configuration },
         BaseService,
         PhotosService,
         IngredientsService,
         RecettesService,
+        ImportationService,
       ],
     };
   }

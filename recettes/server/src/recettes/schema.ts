@@ -12,19 +12,25 @@ const ligne = z
   })
   .refine((l) => (l.quantite === null) === (l.unite === null), 'quantité et unité vont ensemble');
 
-export const recetteACreer = z.strictObject({
+const contenu = z.strictObject({
   nom: z.string().trim().min(1).max(120),
   portions: z.int().min(1).max(50),
   ingredients: z.array(ligne).max(100),
   etapes: z.array(z.string().trim().min(1).max(2000)).max(60),
 });
 
-export const recetteAModifier = recetteACreer.extend({
+export const recetteACreer = contenu.extend({
+  /** Page d'origine d'une recette importée. Fixée à la création. */
+  source: z.url({ protocol: /^https$/ }).max(500).nullable().default(null),
+});
+
+export const recetteAModifier = contenu.extend({
   /** Version lue par le client : évite d'écraser une modification faite entre-temps. */
   revision: z.int(),
   /** Photos conservées ; les autres sont supprimées. */
   photos: z.array(z.string()).max(MAX_PHOTOS),
 });
 
+export type ContenuRecette = z.infer<typeof contenu>;
 export type RecetteACreer = z.infer<typeof recetteACreer>;
 export type RecetteAModifier = z.infer<typeof recetteAModifier>;

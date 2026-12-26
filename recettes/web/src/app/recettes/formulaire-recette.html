@@ -6,6 +6,24 @@
 } @else if (id() && !origine.hasValue()) {
   <p role="status">Chargement…</p>
 } @else {
+  @if (importPossible()) {
+    <form class="import" (submit)="$event.preventDefault(); importer(lien.value)">
+      <label for="lien">Importer depuis Marmiton</label>
+      <div class="champ-import">
+        <input #lien id="lien" type="text" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" maxlength="2000" placeholder="Collez le lien de la recette" aria-describedby="retour-import" />
+        <button type="submit" [disabled]="importation() || envoi()">{{ importation() ? 'Lecture…' : 'Importer' }}</button>
+      </div>
+      <div id="retour-import" aria-live="polite">
+        @if (echecImport()) { <p class="erreur">{{ echecImport() }}</p> }
+        @if (importee(); as i) {
+          <p class="aide">Recette copiée. Relisez les quantités, puis enregistrez.</p>
+          @if (i.rendement) { <p class="aide">Marmiton indique « {{ i.rendement }} » : vérifiez le nombre de portions.</p> }
+          @if (i.photoManquante) { <p class="aide">Aucune photo n'a pu être récupérée.</p> }
+          @if (i.dejaImportee) { <p class="aide">Vous avez déjà importé cette recette : <a [routerLink]="['/recettes', i.dejaImportee]">la voir</a>.</p> }
+        }
+      </div>
+    </form>
+  }
   <form [formGroup]="formulaire" (ngSubmit)="enregistrer()" novalidate>
     @let nom = formulaire.controls.nom;
     <label for="nom">Nom</label>

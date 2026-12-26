@@ -51,6 +51,9 @@ import { ecrireQuantite } from '../commun/quantite';
       @if (!r.etapes.length) {
         <p>Aucune étape.</p>
       }
+      @if (r.source) {
+        <p class="origine"><a [href]="r.source" target="_blank" rel="noopener noreferrer">Voir la recette d'origine sur Marmiton</a></p>
+      }
       @if (echec()) {
         <p class="erreur" role="alert">{{ echec() }}</p>
       }
@@ -75,6 +78,8 @@ import { ecrireQuantite } from '../commun/quantite';
     ol { margin: 0; padding-left: 1.75rem; }
     ol li { padding: 0.4rem 0 0.4rem 0.25rem; white-space: pre-line; overflow-wrap: anywhere; }
     ol li::marker { color: var(--accent); font-weight: 700; }
+    .origine { margin-top: 1.5rem; }
+    .origine a { color: inherit; }
     .actions { margin-top: 2rem; }
   `,
 })

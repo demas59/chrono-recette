@@ -5,7 +5,7 @@ import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { Confirmation } from '../commun/confirmation';
 import { messageErreur } from '../commun/erreur';
-import { Ingredient, LigneIngredient, Recette, Unite } from '../commun/modeles';
+import { Ingredient, LigneIngredient, Recette, RecetteImportee, Unite } from '../commun/modeles';
 import { reduirePhoto } from '../commun/photo';
 import { lireQuantite, UNITES } from '../commun/quantite';
 
@@ -57,6 +57,12 @@ export class FormulaireRecette {
   protected readonly echec = signal('');
   protected readonly echecPhoto = signal('');
 
+  protected readonly importation = signal(false);
+  protected readonly echecImport = signal('');
+  protected readonly importee = signal<(RecetteImportee & { photoManquante: boolean }) | null>(null);
+  /** L'import remplit une recette neuve ; il n'écrase jamais une recette enregistrée. */
+  protected readonly importPossible = computed(() => !this.id() && !this.enregistree());
+
   protected readonly formulaire = this.fb.group({
     nom: ['', [nonVide, Validators.maxLength(120)]],
     portions: [4, [Validators.required, Validators.min(1), Validators.max(50), Validators.pattern(/^\d+$/)]],
@@ -86,6 +92,32 @@ export class FormulaireRecette {
     if (this.envoi()) return false;
     if (!this.formulaire.dirty && !this.nouvelles().length) return true;
     return this.confirmation.demander('Quitter sans enregistrer vos modifications\u00a0?', 'Quitter', 'Rester');
+  }
+
+  protected async importer(lien: string) {
+    if (this.importation() || this.envoi()) return;
+    this.echecImport.set('');
+    if (!lien.trim()) return this.echecImport.set('Collez d’abord le lien de la recette.');
+    if (
+      (this.formulaire.dirty || this.nouvelles().length) &&
+      !(await this.confirmation.demander('Remplacer votre saisie par la recette importée\u00a0?', 'Remplacer'))
+    ) return;
+    this.importation.set(true);
+    try {
+      const recette = await firstValueFrom(this.http.post<RecetteImportee>('api/importation', { lien }));
+      const photo = recette.photo ? await this.preparerPhoto(recette.photo) : null;
+      this.nouvelles().forEach((p) => URL.revokeObjectURL(p.url));
+      this.nouvelles.set(photo ? [{ blob: photo, url: URL.createObjectURL(photo) }] : []);
+      this.remplirChamps(recette);
+      this.formulaire.markAsDirty();
+      this.tente.set(false);
+      this.echec.set('');
+      this.importee.set({ ...recette, photoManquante: !photo });
+    } catch (erreur) {
+      this.echecImport.set(messageErreur(erreur));
+    } finally {
+      this.importation.set(false);
+    }
   }
 
   protected ajouterLigne() {
@@ -148,7 +180,7 @@ export class FormulaireRecette {
   }
 
   protected async enregistrer() {
-    if (this.envoi() || this.preparation()) return;
+    if (this.envoi() || this.preparation() || this.importation()) return;
     this.tente.set(true);
     this.echec.set('');
     if (this.formulaire.invalid) {
@@ -162,7 +194,7 @@ export class FormulaireRecette {
       recette = await firstValueFrom(
         recette
           ? this.http.put<Recette>(`api/recettes/${recette.id}`, { ...corps, revision: recette.revision, photos: this.photos() })
-          : this.http.post<Recette>('api/recettes', corps),
+          : this.http.post<Recette>('api/recettes', { ...corps, source: this.importee()?.source ?? null }),
       );
       this.retenir(recette);
       this.formulaire.markAsPristine();
@@ -201,8 +233,20 @@ export class FormulaireRecette {
     };
   }
 
+  private async preparerPhoto(base64: string): Promise<Blob | null> {
+    try {
+      return await reduirePhoto(new Blob([Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))], { type: 'image/jpeg' }));
+    } catch {
+      return null;
+    }
+  }
+
   private remplir(recette: Recette) {
     this.retenir(recette);
+    this.remplirChamps(recette);
+  }
+
+  private remplirChamps(recette: Pick<Recette, 'nom' | 'portions' | 'etapes'> & { ingredients: LigneIngredient[] }) {
     this.formulaire.patchValue({ nom: recette.nom, portions: recette.portions });
     this.lignes.clear();
     recette.ingredients.forEach((i) => this.lignes.push(this.creerLigne(i)));

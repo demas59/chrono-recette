@@ -25,7 +25,7 @@ Relevé avant et après, ajouts un par un, rapport d'écarts, bouton « Remettre
 **Fini quand** les 8 cas de `test-chronodrive/panier.test.mjs` passent dans l'application et qu'un envoi réel laisse le panier existant intact.
 
 ## Hors première version
-Import de recettes depuis le web, planning par jour, suivi des stocks, autres enseignes.
+Import de recettes depuis d'autres sites que Marmiton, planning par jour, suivi des stocks, autres enseignes.
 
 ## Décision ouverte
 Fourniture du jeton Chronodrive, valable 120 minutes (bloque l'étape 5 seulement).

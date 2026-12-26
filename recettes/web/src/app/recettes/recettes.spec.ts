@@ -7,7 +7,7 @@ import { DetailRecette } from './detail-recette';
 import { FormulaireRecette } from './formulaire-recette';
 
 const crepes: Recette = {
-  id: 7, nom: 'Crêpes', portions: 4, revision: 3, etapes: ['Mélanger.', 'Cuire.'], photos: ['p1'],
+  id: 7, nom: 'Crêpes', portions: 4, revision: 3, source: null, etapes: ['Mélanger.', 'Cuire.'], photos: ['p1'],
   ingredients: [{ nom: 'Farine', quantite: 250, unite: 'g', dePlacard: false }, { nom: 'Sel', quantite: null, unite: null, dePlacard: true }],
 };
 
@@ -64,7 +64,7 @@ describe('Formulaire', () => {
     await f.whenStable();
     bouton(f, 'Enregistrer').click();
     expect(http.expectOne('api/recettes').request.body).toEqual({
-      nom: 'Omelette', portions: 4, ingredients: [{ nom: 'Lait', quantite: 0.5, unite: 'l' }], etapes: [],
+      nom: 'Omelette', portions: 4, ingredients: [{ nom: 'Lait', quantite: 0.5, unite: 'l' }], etapes: [], source: null,
     });
   });
 
@@ -126,5 +126,41 @@ describe('Formulaire', () => {
     http.expectOne('api/recettes/7/photos').flush({ ...crepes, photos: ['p9'], revision: 3 });
     await suite();
     expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith(['/recettes', 7], { replaceUrl: true });
+  });
+
+  it('importe un lien, prévient et enregistre avec la source', async () => {
+    const f = await ouvrir();
+    const source = 'https://www.marmiton.org/recettes/recette_x_1.aspx';
+    f.nativeElement.querySelector('#lien').value = source;
+    bouton(f, 'Importer').click();
+    const demande = http.expectOne('api/importation');
+    expect(demande.request.body).toEqual({ lien: source });
+    demande.flush({ nom: 'Biscuits', portions: 15, rendement: '15 biscuits', etapes: ['Cuire.'], source, dejaImportee: 7, photo: null, ingredients: [{ nom: 'Beurre', quantite: 1.5, unite: 'cs' }] });
+    await new Promise((r) => setTimeout(r));
+    await f.whenStable();
+    expect(el(f, '#nom').value).toBe('Biscuits');
+    expect(el(f, '#quantite-0').value).toBe('1,5');
+    expect(el(f, '.ligne select').value).toBe('cs');
+    expect(f.nativeElement.textContent).toContain('« 15 biscuits »');
+    expect(f.nativeElement.textContent).toContain('déjà importé');
+    bouton(f, 'Enregistrer').click();
+    expect(http.expectOne('api/recettes').request.body).toEqual({
+      nom: 'Biscuits', portions: 15, ingredients: [{ nom: 'Beurre', quantite: 1.5, unite: 'cs' }], etapes: ['Cuire.'], source,
+    });
+  });
+
+  it('garde la saisie quand l’import échoue', async () => {
+    const f = await ouvrir();
+    el(f, '#lien').value = 'https://exemple.fr';
+    bouton(f, 'Importer').click();
+    http.expectOne('api/importation').flush({ message: 'Collez le lien d’une recette Marmiton' }, { status: 400, statusText: 'KO' });
+    await new Promise((r) => setTimeout(r));
+    await f.whenStable();
+    expect(f.nativeElement.textContent).toContain('d’une recette Marmiton');
+    expect(el(f, '#nom').value).toBe('');
+  });
+
+  it('ne propose pas l’import sur une recette existante', async () => {
+    expect(el(await ouvrir('7'), '#lien')).toBeNull();
   });
 });
