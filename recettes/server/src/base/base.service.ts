@@ -26,6 +26,19 @@ export class BaseService implements OnModuleDestroy {
     return ligne?.valeur as string | undefined;
   }
 
+  /** Tout réussit ou rien n'est enregistré. L'action doit être synchrone. */
+  transaction<T>(action: () => T): T {
+    this.db.exec('BEGIN IMMEDIATE');
+    try {
+      const resultat = action();
+      this.db.exec('COMMIT');
+      return resultat;
+    } catch (erreur) {
+      this.db.exec('ROLLBACK');
+      throw erreur;
+    }
+  }
+
   onModuleDestroy() {
     this.db.close();
   }

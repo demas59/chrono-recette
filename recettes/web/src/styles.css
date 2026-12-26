@@ -5,7 +5,9 @@
   --texte: light-dark(#26231f, #f1ede6);
   --texte-doux: light-dark(#69635a, #aaa296);
   --bordure: light-dark(#e4dfd6, #39352f);
+  --bordure-champ: light-dark(#8d867b, #7d766b);
   --accent: light-dark(#a63d1c, #f08a63);
+  --sur-accent: light-dark(#ffffff, #2a1108);
   --erreur: light-dark(#a3151f, #ff9a9a);
 }
 
@@ -19,16 +21,44 @@ body {
 }
 
 h1, h2, p { margin: 0; }
+h1 { font-size: 1.75rem; line-height: 1.2; overflow-wrap: anywhere; }
+h2 { margin: 1.75rem 0 0.75rem; font-size: 1.25rem; }
+p { color: var(--texte-doux); }
+.erreur { margin: 0.25rem 0; color: var(--erreur); }
 
-button {
+button, .bouton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-height: 2.75rem;
   padding: 0 1rem;
-  border: 1px solid var(--bordure);
+  border: 1px solid var(--bordure-champ);
   border-radius: 0.5rem;
   background: var(--surface);
-  color: inherit;
+  color: var(--texte);
   font: inherit;
+  text-decoration: none;
   cursor: pointer;
 }
+button:disabled { opacity: 0.5; cursor: default; }
+.principal { border-color: var(--accent); background: var(--accent); color: var(--sur-accent); font-weight: 600; }
+.danger { color: var(--erreur); }
+.icone { width: 2.75rem; padding: 0; }
+.lien { padding: 0; border: 0; background: none; text-decoration: underline; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 
+/* 16 px au moins : en dessous, l'iPhone zoome à chaque saisie. */
+input:not([type='checkbox'], [type='file']), select, textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--bordure-champ);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--texte);
+  font: inherit;
+}
+textarea { resize: vertical; }
+[aria-invalid='true'] { border-color: var(--erreur); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

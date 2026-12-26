@@ -1,0 +1,30 @@
+label { display: block; margin: 1rem 0 0.25rem; font-weight: 600; }
+.court { width: 6rem; }
+fieldset { margin: 2rem 0 0; padding: 0; border: 0; min-width: 0; }
+legend { padding: 0; font-size: 1.25rem; font-weight: 700; }
+.aide { margin: 0.25rem 0 0.75rem; font-size: 0.9rem; }
+
+.ligne { display: grid; grid-template-columns: 5.5rem 1fr 2.75rem; gap: 0.5rem; padding: 0.75rem 0; border-top: 1px solid var(--bordure); }
+.ligne .nom, .ligne .erreur { grid-column: 1 / -1; }
+.ligne .erreur { margin: 0; }
+
+.etape { display: grid; grid-template-columns: 1fr 2.75rem 2.75rem; align-items: center; gap: 0.5rem; padding: 0.75rem 0; }
+.etape label { margin: 0; }
+.etape textarea, .etape .erreur { grid-column: 1 / -1; }
+
+.photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: 0.5rem; margin: 0 0 0.75rem; padding: 0; list-style: none; }
+.photos li { position: relative; }
+.photos img { display: block; width: 100%; aspect-ratio: 1; border-radius: 0.5rem; object-fit: cover; }
+.photos .icone { position: absolute; top: 0.25rem; right: 0.25rem; }
+.fichier { position: relative; display: inline-flex; margin: 0.5rem 0 0; font-weight: 400; }
+.fichier input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.fichier:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.inactif { opacity: 0.5; }
+
+.barre { position: sticky; bottom: 0; justify-content: flex-end; margin: 2rem -1rem -3rem; padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--bordure); background: var(--fond); }
+
+@media (min-width: 36rem) {
+  .ligne { grid-template-columns: 5.5rem 8rem 1fr 2.75rem; }
+  .ligne .nom { grid-column: 3; grid-row: 1; }
+  .ligne .icone { grid-column: 4; grid-row: 1; }
+}

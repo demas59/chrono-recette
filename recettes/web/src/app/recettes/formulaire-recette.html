@@ -1,0 +1,97 @@
+<h1>{{ id() ? 'Modifier la recette' : 'Nouvelle recette' }}</h1>
+
+@if (origine.error(); as erreur) {
+  <p class="erreur" role="alert">{{ message(erreur) }}</p>
+  <a class="bouton" routerLink="/recettes">Toutes les recettes</a>
+} @else if (id() && !origine.hasValue()) {
+  <p role="status">Chargement…</p>
+} @else {
+  <form [formGroup]="formulaire" (ngSubmit)="enregistrer()" novalidate>
+    @let nom = formulaire.controls.nom;
+    <label for="nom">Nom</label>
+    <input id="nom" formControlName="nom" autocomplete="off" enterkeyhint="next" (keydown.enter)="$event.preventDefault()"
+      [attr.aria-invalid]="tente() && nom.invalid" aria-describedby="erreur-nom" />
+    @if (tente() && nom.invalid) {
+      <p id="erreur-nom" class="erreur">{{ nom.hasError('vide') ? 'Donnez un nom à la recette.' : '120 caractères au maximum.' }}</p>
+    }
+
+    @let portions = formulaire.controls.portions;
+    <label for="portions">Portions</label>
+    <input id="portions" class="court" type="number" inputmode="numeric" min="1" max="50" formControlName="portions" (keydown.enter)="$event.preventDefault()"
+      [attr.aria-invalid]="tente() && portions.invalid" aria-describedby="erreur-portions" />
+    @if (tente() && portions.invalid) {
+      <p id="erreur-portions" class="erreur">Indiquez un nombre entier entre 1 et 50.</p>
+    }
+
+    <fieldset>
+      <legend>Ingrédients</legend>
+      <p class="aide">Laissez la quantité vide pour « à votre goût ». Vous pouvez écrire 1,5 ou 1/2.</p>
+      <datalist id="connus">
+        @for (i of suggestions(); track i.id) { <option [value]="i.nom"></option> }
+      </datalist>
+      <div formArrayName="lignes">
+        @for (ligne of lignes.controls; track ligne) {
+          @let faux = tente() && ligne.invalid;
+          <div class="ligne" [formGroupName]="$index" role="group" [attr.aria-label]="'Ingrédient ' + ($index + 1)">
+            <input class="quantite" [id]="'quantite-' + $index" formControlName="quantite" inputmode="decimal" autocomplete="off" aria-label="Quantité" placeholder="Qté"
+              (keydown.enter)="$event.preventDefault()" [attr.aria-invalid]="faux && ligne.hasError('quantite')" />
+            <select formControlName="unite" aria-label="Unité">
+              @for (u of unites; track u.valeur) { <option [value]="u.valeur">{{ u.choix }}</option> }
+            </select>
+            <button type="button" class="icone" [attr.aria-label]="'Retirer l’ingrédient ' + ($index + 1)" (click)="retirer(lignes, $index)">✕</button>
+            <input class="nom" formControlName="nom" list="connus" autocomplete="off" aria-label="Ingrédient" placeholder="Ingrédient" enterkeyhint="next"
+              (keydown.enter)="ligneSuivante($event, $index)" [attr.aria-invalid]="faux && !ligne.hasError('quantite')" />
+            @if (faux) {
+              <p class="erreur">
+                {{ ligne.hasError('quantite') ? 'Quantité illisible. Exemples : 250, 1,5 ou 1/2.' : ligne.hasError('nom') ? 'Quel ingrédient ?' : '80 caractères au maximum.' }}
+              </p>
+            }
+          </div>
+        }
+      </div>
+      <button type="button" [disabled]="lignes.length >= 100" (click)="ajouterLigne()">Ajouter un ingrédient</button>
+    </fieldset>
+
+    <fieldset>
+      <legend>Étapes</legend>
+      <div formArrayName="etapes">
+        @for (etape of etapes.controls; track etape) {
+          <div class="etape">
+            <label [for]="'etape-' + $index">Étape {{ $index + 1 }}</label>
+            <button type="button" class="icone" [disabled]="$first" [attr.aria-label]="'Monter l’étape ' + ($index + 1)" (click)="monterEtape($index)">↑</button>
+            <button type="button" class="icone" [attr.aria-label]="'Retirer l’étape ' + ($index + 1)" (click)="retirer(etapes, $index)">✕</button>
+            <textarea [id]="'etape-' + $index" [formControlName]="$index" rows="3" [attr.aria-invalid]="tente() && etape.invalid"></textarea>
+            @if (tente() && etape.invalid) { <p class="erreur">2 000 caractères au maximum.</p> }
+          </div>
+        }
+      </div>
+      <button type="button" [disabled]="etapes.length >= 60" (click)="ajouterEtape()">Ajouter une étape</button>
+    </fieldset>
+
+    <fieldset>
+      <legend>Photos</legend>
+      @if (nbPhotos()) {
+        <p class="aide">La première photo illustre la recette dans la liste.</p>
+        <ul class="photos">
+          @for (photo of photos(); track photo) {
+            <li><img [src]="'api/photos/' + photo" alt="Photo enregistrée" /><button type="button" class="icone" aria-label="Retirer cette photo" (click)="retirerPhoto(photo)">✕</button></li>
+          }
+          @for (photo of nouvelles(); track photo.url) {
+            <li><img [src]="photo.url" alt="Nouvelle photo" /><button type="button" class="icone" aria-label="Retirer cette photo" (click)="retirerNouvelle(photo.url)">✕</button></li>
+          }
+        </ul>
+      }
+      @if (echecPhoto()) { <p class="erreur" role="alert">{{ echecPhoto() }}</p> }
+      <label class="bouton fichier" [class.inactif]="preparation() || nbPhotos() >= maxPhotos">
+        {{ preparation() ? 'Préparation…' : 'Ajouter des photos' }}
+        <input #champ type="file" accept="image/*" multiple [disabled]="preparation() || nbPhotos() >= maxPhotos" (change)="choisirPhotos(champ)" />
+      </label>
+    </fieldset>
+
+    @if (echec()) { <p class="erreur" role="alert">{{ echec() }}</p> }
+    <div class="actions barre">
+      <a class="bouton" [routerLink]="id() ? ['/recettes', id()] : ['/recettes']">Annuler</a>
+      <button type="submit" class="principal" [disabled]="envoi() || preparation()">{{ envoi() ? 'Enregistrement…' : 'Enregistrer' }}</button>
+    </div>
+  </form>
+}
