@@ -12,7 +12,7 @@ import { SessionService } from './session.service.js';
 const idProduit = z.string().regex(/^\d{1,12}$/);
 const choixMagasin = z.strictObject({ magasin: z.string().regex(/^\d{1,8}$/) });
 const choixProduit = z.strictObject({ produitId: idProduit });
-const jetonSaisi = z.strictObject({ jeton: z.string().max(10_000) });
+const jetonSaisi = z.strictObject({ jeton: z.string().max(10_000), partage: z.boolean().default(false) });
 const envoi = z.strictObject({ empreinte: z.string().max(10_000) });
 const recherche = z.string().trim().min(2).max(80);
 
@@ -90,8 +90,8 @@ export class ChronodriveController {
   }
 
   @Put('chronodrive/session')
-  ouvrirSession(@Req() req: Request, @Body(new Valider(jetonSaisi)) { jeton }: z.infer<typeof jetonSaisi>) {
-    return this.sessions.ouvrir(exigerUtilisateur(req), jeton);
+  ouvrirSession(@Req() req: Request, @Body(new Valider(jetonSaisi)) { jeton, partage }: z.infer<typeof jetonSaisi>) {
+    return this.sessions.ouvrir(exigerUtilisateur(req), jeton, partage);
   }
 
   @Delete('chronodrive/session')

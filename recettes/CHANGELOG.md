@@ -1,5 +1,11 @@
 # Versions
 
+## 0.5.0
+
+- Le jeton Chronodrive se colle aussi dans les Réglages : une seule fois, pour tous vos appareils.
+- Au choix, il peut servir à tout le foyer.
+- Réglages accessibles même sans liste de courses.
+
 ## 0.4.0
 
 - Menu de la semaine, avec un nombre de portions par recette.

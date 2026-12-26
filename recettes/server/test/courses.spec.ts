@@ -284,6 +284,20 @@ describe('courses', () => {
     await appel('get', 'envoi/preparation').expect(422);
   });
 
+  it('partage le jeton avec le foyer seulement sur demande', async () => {
+    await preparer();
+    expect((await appel('get', 'chronodrive/session', undefined, 'leo')).body).toEqual({ expire: null, partage: false, personnel: false });
+    await appel('put', 'chronodrive/session', { jeton: jetonValide(), partage: true }).expect(200);
+    expect((await appel('get', 'chronodrive/session', undefined, 'leo')).body).toMatchObject({ expire: expect.any(String), partage: true, personnel: false });
+    await appel('get', 'envoi/preparation', undefined, 'leo').expect(200);
+    await appel('delete', 'chronodrive/session', undefined, 'leo').expect(204);
+    expect((await appel('get', 'chronodrive/session')).body.personnel).toBe(true);
+    // Refusé par Chronodrive chez l'un : oublié pour tous.
+    drive.surLecture = () => new Response('{}', { status: 401 });
+    await appel('get', 'envoi/preparation', undefined, 'leo').expect(422);
+    expect((await appel('get', 'chronodrive/session')).body.expire).toBeNull();
+  });
+
   it('demande le poids d’une pièce une seule fois', async () => {
     await appel('put', 'reglages', { magasin: '1005' });
     const id = await recette('Soupe', [{ nom: 'Oignons', quantite: 5, unite: 'piece' }]);

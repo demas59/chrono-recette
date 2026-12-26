@@ -6,7 +6,10 @@
   <p role="status">Chargement…</p>
 } @else if (!liste.value().lignes.length) {
   <p class="note">Aucune liste en cours. Composez votre menu, puis touchez « Préparer la liste de courses ».</p>
-  <a class="bouton principal" routerLink="/menu">Voir le menu</a>
+  <div class="actions">
+    <a class="bouton principal" routerLink="/menu">Voir le menu</a>
+    <a class="bouton" routerLink="/reglages">Réglages</a>
+  </div>
 } @else {
   @let l0 = liste.value();
   @if (l0.envoyeeLe) { <p class="note info">Déjà envoyée au panier {{ date(l0.envoyeeLe) }}.</p> }

@@ -34,7 +34,9 @@ Le créneau et le paiement se font toujours sur le site Chronodrive.
 Dans « Courses », puis « Réglages » :
 
 - choisissez votre magasin. La première personne qui le choisit sera la seule à pouvoir en changer ;
-- installez le favori « Copier mon jeton » dans le navigateur où vous utilisez Chronodrive.
+- installez le favori « Copier mon jeton » sur un seul appareil, par exemple votre ordinateur ;
+- collez-y le jeton : il sert sur tous les appareils où vous utilisez le même compte Home Assistant.
+  Cochez « Utilisable par tout le foyer » pour l'ouvrir aux autres comptes.
 
 Le jeton donne accès à votre compte pendant deux heures au plus. Il reste en mémoire, séparé pour chaque
 utilisateur de Home Assistant, et disparaît au redémarrage. Ne le collez nulle part ailleurs.

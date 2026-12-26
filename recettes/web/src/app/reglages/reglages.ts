@@ -3,9 +3,11 @@ import { Component, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { messageErreur } from '../commun/erreur';
 import { Reglages } from '../commun/modeles';
+import { Connexion } from '../courses/connexion';
 import { FAVORI } from './favori';
 
 @Component({
+  imports: [Connexion],
   selector: 'app-reglages',
   template: `
     <h1>Réglages</h1>
@@ -33,8 +35,12 @@ import { FAVORI } from './favori';
       @if (echec()) { <p class="erreur" role="alert">{{ echec() }}</p> }
     }
 
+    <h2>Connexion à Chronodrive</h2>
+    <p>Collez ici un jeton depuis un seul appareil : il servira sur tous ceux où vous utilisez le même compte Home Assistant. Il reste en mémoire deux heures au plus.</p>
+    <app-connexion />
+
     <h2 id="favori">Favori « Copier mon jeton »</h2>
-    <p>À installer une fois dans chaque navigateur où vous êtes connecté à Chronodrive.</p>
+    <p>Il sert à obtenir le jeton. Un seul appareil suffit, par exemple votre ordinateur.</p>
     <ol>
       <li>Copiez le code ci-dessous.</li>
       <li>Dans votre navigateur (pas dans l'application Home Assistant), ajoutez n'importe quelle page aux favoris.</li>

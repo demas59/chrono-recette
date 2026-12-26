@@ -109,3 +109,9 @@ export interface Rapport {
   lignes: { produitId: string; nom: string; demande: number; ajoute: number | null; raison: string | null }[];
   pertes: { id: string; nom: string; avant: number; apres: number }[];
 }
+
+export interface SessionChronodrive {
+  expire: string | null;
+  partage: boolean;
+  personnel: boolean;
+}

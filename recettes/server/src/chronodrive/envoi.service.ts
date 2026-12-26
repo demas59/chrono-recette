@@ -42,7 +42,7 @@ export class EnvoiService {
   async preparer(utilisateur: string) {
     const acces = this.sessions.acces(utilisateur);
     const { articles, aCompleter } = this.articles();
-    const [panier, produits] = await Promise.all([this.lire(acces, utilisateur), this.disponibilites(articles, acces.magasin)]);
+    const [panier, produits] = await Promise.all([this.lire(acces), this.disponibilites(articles, acces.magasin)]);
     const lignes = articles.map((a, i) => ({
       ...a,
       image: produits[i]?.image ?? null,
@@ -80,7 +80,7 @@ export class EnvoiService {
       pertes: [],
     };
     this.rapports.set(utilisateur, rapport);
-    void this.envoyer(utilisateur, acces, articles, rapport)
+    void this.envoyer(acces, articles, rapport)
       .catch((erreur: unknown) => {
         // Les ajouts ne lèvent pas d'erreur : un arrêt ici précède le premier ajout.
         rapport.message = `${texteErreur(erreur)} Rien n’a été ajouté au panier.`;
@@ -93,13 +93,13 @@ export class EnvoiService {
     return rapport;
   }
 
-  private async envoyer(utilisateur: string, acces: Acces, articles: Article[], rapport: Rapport) {
+  private async envoyer(acces: Acces, articles: Article[], rapport: Rapport) {
     const produits = await this.disponibilites(articles, acces.magasin);
     // Relevé avant : s'il échoue, rien n'est modifié.
-    let panier = await this.lire(acces, utilisateur);
+    let panier = await this.lire(acces);
     if (!panier) {
       await this.client.creerPanier(acces);
-      panier = await this.lire(acces, utilisateur);
+      panier = await this.lire(acces);
       if (!panier) throw new ErreurChronodrive('Aucun panier trouvé pour ce magasin. Ajoutez un article sur le site, puis réessayez.');
     }
     const avant = panier.lignes;
@@ -122,7 +122,7 @@ export class EnvoiService {
           // Pas de nouvel essai : l'ajout a pu aboutir malgré l'erreur. La relecture fait foi.
           ligne.raison = texteErreur(erreur);
           if (erreur instanceof ErreurChronodrive && erreur.code === 'jeton') {
-            this.sessions.fermer(utilisateur);
+            this.sessions.oublier(acces.jeton);
             rapport.message = 'Le jeton a expiré pendant l’envoi. Vérifiez votre panier sur le site Chronodrive.';
             break;
           }
@@ -137,7 +137,7 @@ export class EnvoiService {
     }
     if (rapport.message) return;
 
-    const apres = await this.relire(acces, utilisateur);
+    const apres = await this.relire(acces);
     if (!apres) {
       rapport.message = 'Le panier n’a pas pu être relu après l’envoi. Vérifiez-le sur le site Chronodrive avant de recommencer.';
       return;
@@ -161,12 +161,12 @@ export class EnvoiService {
     if (!rapport || !perte) throw new NotFoundException('Cet article n’est plus signalé comme manquant.');
     this.reserver();
     try {
-      const panier = await this.lire(acces, utilisateur);
+      const panier = await this.lire(acces);
       if (!panier) throw new ErreurChronodrive('Le panier est introuvable. Vérifiez-le sur le site Chronodrive.');
       const manque = perte.avant - (panier.lignes.get(produitId)?.quantite ?? 0);
       let echec: unknown;
       if (manque > 0) await this.client.ajouter(panier.id, produitId, manque, acces).catch((erreur: unknown) => (echec = erreur));
-      const apres = await this.relire(acces, utilisateur);
+      const apres = await this.relire(acces);
       if (!apres) throw new ErreurChronodrive('Le panier n’a pas pu être relu. Vérifiez-le sur le site Chronodrive.');
       perte.apres = apres.get(produitId)?.quantite ?? 0;
       if (perte.apres < perte.avant) throw echec ?? new ErreurChronodrive('Chronodrive n’a pas remis cet article en entier.');
@@ -219,13 +219,13 @@ export class EnvoiService {
     return resultats;
   }
 
-  private async lire(acces: Acces, utilisateur: string): Promise<{ id: string; lignes: Releve } | null> {
+  private async lire(acces: Acces): Promise<{ id: string; lignes: Releve } | null> {
     try {
       const panier = await this.client.lirePanier(acces);
       return panier && { id: String(panier.id), lignes: releve(panier) };
     } catch (erreur) {
       if (erreur instanceof ErreurChronodrive) {
-        if (erreur.code === 'jeton') this.sessions.fermer(utilisateur);
+        if (erreur.code === 'jeton') this.sessions.oublier(acces.jeton);
         throw erreur;
       }
       throw new ErreurChronodrive(`Le panier est illisible : ${(erreur as Error).message}.`);
@@ -233,11 +233,11 @@ export class EnvoiService {
   }
 
   /** Relire est sans risque : on insiste avant de renoncer à la vérification. */
-  private async relire(acces: Acces, utilisateur: string): Promise<Releve | null> {
+  private async relire(acces: Acces): Promise<Releve | null> {
     for (let essai = 0; essai < 3; essai++) {
       if (essai) await attendre(1500);
       try {
-        const panier = await this.lire(acces, utilisateur);
+        const panier = await this.lire(acces);
         if (panier) return panier.lignes;
       } catch (erreur) {
         this.journal.warn(`Relecture du panier : ${texteErreur(erreur)}`);

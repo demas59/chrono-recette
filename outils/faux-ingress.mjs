@@ -39,7 +39,8 @@ http
     const headers = Object.fromEntries(Object.entries(req.headers).filter(([nom]) => !nom.startsWith('x-remote-user')));
     Object.assign(headers, {
       'x-forwarded-prefix': PREFIXE,
-      'x-remote-user-id': 'utilisateur-de-test',
+      // Second compte pour les essais : cookie « utilisateur=leo ».
+      'x-remote-user-id': /utilisateur=(\w+)/.exec(req.headers.cookie ?? '')?.[1] ?? 'utilisateur-de-test',
       'x-remote-user-display-name': Buffer.from('Zoé').toString('latin1'),
     });
     const amont = http.request(

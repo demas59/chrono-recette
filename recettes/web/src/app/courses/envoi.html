@@ -13,11 +13,9 @@
       <li>Lancez votre favori « Copier mon jeton ». <a routerLink="/reglages" fragment="favori">Comment l'installer</a></li>
       <li>Revenez ici et collez le jeton.</li>
     </ol>
-    <form (submit)="$event.preventDefault(); connecter(jeton)">
-      <label for="jeton">Jeton Chronodrive</label>
-      <input #jeton id="jeton" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="10000" />
-      <div class="actions"><button type="submit" class="principal" [disabled]="occupe()">Continuer</button></div>
-    </form>
+    <app-connexion (connecte)="verifier()" />
+    <p class="note">Vous pouvez aussi coller le jeton depuis un autre appareil, dans les <a routerLink="/reglages">Réglages</a>, puis revenir ici.</p>
+    <button type="button" (click)="verifier()">C'est fait sur un autre appareil</button>
   }
   @case ('apercu') {
     @let p = preparation()!;

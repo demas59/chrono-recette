@@ -95,8 +95,22 @@ describe('Envoi', () => {
     http.expectOne('api/envoi').flush({ rapport: null });
     await suite(f);
     http.expectOne('api/envoi/preparation').flush({ message: 'x', code: 'jeton' }, { status: 422, statusText: 'KO' });
+    await new Promise((r) => setTimeout(r));
+    TestBed.tick();
+    http.expectOne('api/chronodrive/session').flush({ expire: null, partage: false, personnel: false });
     await suite(f);
-    expect(f.nativeElement.querySelector('#jeton').type).toBe('password');
+    const champ = f.nativeElement.querySelector('#jeton');
+    expect(champ.type).toBe('password');
+    champ.value = 'a.b.c';
+    bouton(f, 'Connecter').click();
+    const envoi = http.expectOne({ method: 'PUT', url: 'api/chronodrive/session' });
+    expect(envoi.request.body).toEqual({ jeton: 'a.b.c', partage: false });
+    envoi.flush({});
+    await new Promise((r) => setTimeout(r));
+    TestBed.tick();
+    http.expectOne('api/envoi/preparation').flush(preparation);
+    await suite(f);
+    expect(texte(f)).toContain('Rien n\'est encore envoyé');
   });
 });
 

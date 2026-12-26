@@ -6,9 +6,10 @@ import { Confirmation } from '../commun/confirmation';
 import { codeErreur, messageErreur } from '../commun/erreur';
 import { Preparation, Rapport } from '../commun/modeles';
 import { ecrireDate, ecrirePrix } from '../commun/quantite';
+import { Connexion } from './connexion';
 
 @Component({
-  imports: [RouterLink],
+  imports: [Connexion, RouterLink],
   selector: 'app-envoi',
   templateUrl: './envoi.html',
   styles: `
@@ -24,7 +25,6 @@ import { ecrireDate, ecrirePrix } from '../commun/quantite';
     .alerte { margin: 1rem 0; padding: 0.75rem 1rem; border: 2px solid var(--erreur); border-radius: 0.75rem; }
     progress { width: 100%; height: 0.75rem; accent-color: var(--accent); }
     .actions { margin-top: 1.25rem; }
-    label { display: block; margin: 1rem 0 0.25rem; font-weight: 600; }
   `,
 })
 export class Envoi {
@@ -71,21 +71,6 @@ export class Envoi {
       this.etape.set('apercu');
     } catch (erreur) {
       this.signaler(erreur);
-    }
-  }
-
-  protected async connecter(champ: HTMLInputElement) {
-    if (!champ.value.trim()) return this.echec.set('Collez d’abord le jeton.');
-    this.occupe.set(true);
-    this.echec.set('');
-    try {
-      await firstValueFrom(this.http.put('api/chronodrive/session', { jeton: champ.value }));
-      champ.value = '';
-      await this.verifier();
-    } catch (erreur) {
-      this.echec.set(messageErreur(erreur));
-    } finally {
-      this.occupe.set(false);
     }
   }
 
