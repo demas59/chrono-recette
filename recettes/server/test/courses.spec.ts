@@ -286,7 +286,7 @@ describe('courses', () => {
 
   it('partage le jeton avec le foyer seulement sur demande', async () => {
     await preparer();
-    expect((await appel('get', 'chronodrive/session', undefined, 'leo')).body).toEqual({ expire: null, partage: false, personnel: false });
+    expect((await appel('get', 'chronodrive/session', undefined, 'leo')).body).toEqual({ expire: null, partage: false, personnel: false, configuration: false, refus: null });
     await appel('put', 'chronodrive/session', { jeton: jetonValide(), partage: true }).expect(200);
     expect((await appel('get', 'chronodrive/session', undefined, 'leo')).body).toMatchObject({ expire: expect.any(String), partage: true, personnel: false });
     await appel('get', 'envoi/preparation', undefined, 'leo').expect(200);
@@ -296,6 +296,54 @@ describe('courses', () => {
     drive.surLecture = () => new Response('{}', { status: 401 });
     await appel('get', 'envoi/preparation', undefined, 'leo').expect(422);
     expect((await appel('get', 'chronodrive/session')).body.expire).toBeNull();
+  });
+
+  describe('onglet Configuration de Home Assistant', () => {
+    const effacements: { cle: string | null; corps: unknown }[] = [];
+    let options: string;
+    const redemarrer = async (jeton: string, statut = 200) => {
+      await app.close();
+      effacements.length = 0;
+      options = join(dossier, 'data', 'options.json');
+      writeFileSync(options, JSON.stringify({ jeton_chronodrive: jeton }));
+      vi.stubGlobal('fetch', async (url: string, o: RequestInit = {}) => {
+        if (url !== 'http://supervisor/addons/self/options') return drive.fetch(url, o);
+        effacements.push({ cle: new Headers(o.headers).get('authorization'), corps: JSON.parse(o.body as string) });
+        return new Response('{}', { status: statut });
+      });
+      app = await creerApplication(
+        { port: 0, dossierDonnees: join(dossier, 'data'), dossierWeb: join(dossier, 'web'), adresseIngress: '127.0.0.1', version: 't', cleSupervisor: 'cle' },
+        { logger: false },
+      );
+      await app.listen(0, '127.0.0.1');
+    };
+
+    it('lit le jeton au démarrage pour tout le foyer, puis l’efface', async () => {
+      await preparer();
+      const jeton = jetonValide();
+      await redemarrer(`Bearer ${jeton}`);
+      expect((await appel('get', 'chronodrive/session', undefined, 'leo')).body).toMatchObject({ expire: expect.any(String), partage: true, personnel: false, configuration: true, refus: null });
+      await appel('get', 'envoi/preparation', undefined, 'leo').expect(200);
+      expect(drive.jetons.at(-1)).toBe(`Bearer ${jeton}`);
+      expect(effacements).toEqual([{ cle: 'Bearer cle', corps: { options: {} } }]);
+      expect(readFileSync(options, 'utf8')).toBe('{}');
+      // Le jeton personnel passe avant.
+      await appel('put', 'chronodrive/session', { jeton: jetonValide() }).expect(200);
+      expect((await appel('get', 'chronodrive/session')).body).toMatchObject({ personnel: true, configuration: false });
+    });
+
+    it('démarre et explique le refus d’un jeton expiré, même si l’effacement échoue', async () => {
+      await redemarrer(jetonValide(-1), 500);
+      expect((await appel('get', 'chronodrive/session')).body).toMatchObject({ expire: null, configuration: false, refus: expect.stringContaining('expiré') });
+      expect(effacements).toHaveLength(1);
+      expect(readFileSync(options, 'utf8')).toBe('{}');
+    });
+
+    it('ne fait rien quand le champ est vide', async () => {
+      await redemarrer('');
+      expect((await appel('get', 'chronodrive/session')).body).toMatchObject({ expire: null, refus: null });
+      expect(effacements).toHaveLength(0);
+    });
   });
 
   it('demande le poids d’une pièce une seule fois', async () => {

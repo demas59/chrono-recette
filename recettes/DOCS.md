@@ -38,6 +38,10 @@ Dans « Courses », puis « Réglages » :
 - collez-y le jeton : il sert sur tous les appareils où vous utilisez le même compte Home Assistant.
   Cochez « Utilisable par tout le foyer » pour l'ouvrir aux autres comptes.
 
+Vous pouvez aussi coller le jeton dans l'onglet **Configuration** de l'application, dans Home Assistant :
+enregistrez, puis redémarrez l'application. Il sert alors à tout le foyer. Le champ se vide au démarrage, c'est
+normal. Entre l'enregistrement et le redémarrage, Home Assistant garde le jeton sur le disque.
+
 Le jeton donne accès à votre compte pendant deux heures au plus. Il reste en mémoire, séparé pour chaque
 utilisateur de Home Assistant, et disparaît au redémarrage. Ne le collez nulle part ailleurs.
 L'application n'utilise que la recherche de produits et le panier : jamais les commandes ni les paiements.

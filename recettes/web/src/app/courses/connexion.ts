@@ -17,9 +17,10 @@ import { ecrireDate } from '../commun/quantite';
     } @else {
       @let s = session.value();
       @if (s.expire) {
-        <p role="status">Connecté jusqu'à {{ date(s.expire) }}{{ !s.personnel ? ', grâce à un membre du foyer' : s.partage ? ', pour tout le foyer' : ', sur tous vos appareils' }}.</p>
+        <p role="status">Connecté jusqu'à {{ date(s.expire) }}{{ s.configuration ? ', avec le jeton saisi dans Home Assistant' : !s.personnel ? ', grâce à un membre du foyer' : s.partage ? ', pour tout le foyer' : ', sur tous vos appareils' }}.</p>
         @if (s.personnel) { <button type="button" [disabled]="occupe()" (click)="oublier()">Oublier le jeton</button> }
       }
+      @if (s.refus) { <p class="erreur" role="alert">Le jeton saisi dans Home Assistant n'a pas été accepté. {{ s.refus }}</p> }
       @if (!s.personnel) {
         <form (submit)="$event.preventDefault(); connecter(jeton, partage.checked)">
           <label for="jeton">Jeton Chronodrive</label>

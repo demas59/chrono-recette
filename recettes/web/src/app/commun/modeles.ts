@@ -114,4 +114,6 @@ export interface SessionChronodrive {
   expire: string | null;
   partage: boolean;
   personnel: boolean;
+  configuration: boolean;
+  refus: string | null;
 }

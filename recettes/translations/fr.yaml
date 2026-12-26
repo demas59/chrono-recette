@@ -1,0 +1,7 @@
+configuration:
+  jeton_chronodrive:
+    name: Jeton Chronodrive
+    description: >-
+      Collez le jeton obtenu avec le favori « Copier mon jeton », enregistrez, puis redémarrez l'application.
+      Tous les utilisateurs de Home Assistant pourront alors remplir ce panier, pendant deux heures au plus.
+      Le champ se vide tout seul au démarrage : c'est normal, le jeton a été lu.

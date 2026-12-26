@@ -97,10 +97,11 @@ describe('Envoi', () => {
     http.expectOne('api/envoi/preparation').flush({ message: 'x', code: 'jeton' }, { status: 422, statusText: 'KO' });
     await new Promise((r) => setTimeout(r));
     TestBed.tick();
-    http.expectOne('api/chronodrive/session').flush({ expire: null, partage: false, personnel: false });
+    http.expectOne('api/chronodrive/session').flush({ expire: null, partage: false, personnel: false, configuration: false, refus: 'Ce jeton a expiré.' });
     await suite(f);
     const champ = f.nativeElement.querySelector('#jeton');
     expect(champ.type).toBe('password');
+    expect(texte(f)).toContain('Ce jeton a expiré.');
     champ.value = 'a.b.c';
     bouton(f, 'Connecter').click();
     const envoi = http.expectOne({ method: 'PUT', url: 'api/chronodrive/session' });

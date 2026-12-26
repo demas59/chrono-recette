@@ -9,6 +9,8 @@ export interface Configuration {
   /** Seule adresse autorisée à se connecter : le proxy Ingress du Supervisor. */
   adresseIngress: string;
   version: string;
+  /** Donné par le Supervisor : permet de vider l'option « jeton_chronodrive » une fois lue. */
+  cleSupervisor?: string;
   /** Remplace l'API de Chronodrive pour les essais. */
   apiChronodrive?: string;
 }
@@ -20,6 +22,7 @@ export function lireConfiguration(env: NodeJS.ProcessEnv = process.env): Configu
     dossierWeb: resolve(env.DOSSIER_WEB ?? 'web'),
     adresseIngress: env.ADRESSE_INGRESS ?? '172.30.32.2',
     version: env.VERSION_APP ?? 'dev',
+    cleSupervisor: env.SUPERVISOR_TOKEN,
     apiChronodrive: env.API_CHRONODRIVE,
   };
 }

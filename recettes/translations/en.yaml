@@ -1,0 +1,6 @@
+configuration:
+  jeton_chronodrive:
+    name: Chronodrive token
+    description: >-
+      Paste the token copied with the bookmark, save, then restart the app. Every Home Assistant user can then
+      fill this cart, for two hours at most. The field empties itself at startup: the token has been read.

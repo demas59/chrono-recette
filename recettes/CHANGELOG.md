@@ -1,5 +1,9 @@
 # Versions
 
+## 0.6.0
+
+- Le jeton Chronodrive peut se coller dans l'onglet Configuration de Home Assistant. Il est lu au démarrage, puis effacé du champ.
+
 ## 0.5.0
 
 - Le jeton Chronodrive se colle aussi dans les Réglages : une seule fois, pour tous vos appareils.
