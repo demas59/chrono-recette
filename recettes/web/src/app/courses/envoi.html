@@ -1,0 +1,99 @@
+<h1>Envoi au panier</h1>
+@if (echec()) { <p class="erreur" role="alert">{{ echec() }}</p> }
+@switch (etape()) {
+  @case ('chargement') { <p role="status">Lecture du panier Chronodrive…</p> }
+  @case ('magasin') {
+    <p class="note">Choisissez d'abord votre magasin.</p>
+    <a class="bouton principal" routerLink="/reglages">Ouvrir les réglages</a>
+  }
+  @case ('jeton') {
+    <p class="note">Pour accéder à votre panier, l'application a besoin d'un jeton de votre session Chronodrive. Il reste en mémoire, au plus deux heures, et n'est jamais enregistré.</p>
+    <ol>
+      <li>Ouvrez <a href="https://www.chronodrive.com/" target="_blank" rel="noopener noreferrer">chronodrive.com</a> dans votre navigateur et connectez-vous.</li>
+      <li>Lancez votre favori « Copier mon jeton ». <a routerLink="/reglages" fragment="favori">Comment l'installer</a></li>
+      <li>Revenez ici et collez le jeton.</li>
+    </ol>
+    <form (submit)="$event.preventDefault(); connecter(jeton)">
+      <label for="jeton">Jeton Chronodrive</label>
+      <input #jeton id="jeton" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="10000" />
+      <div class="actions"><button type="submit" class="principal" [disabled]="occupe()">Continuer</button></div>
+    </form>
+  }
+  @case ('apercu') {
+    @let p = preparation()!;
+    <p class="note">Rien n'est encore envoyé. {{ p.produitsAuPanier ? 'Votre panier contient déjà ' + p.produitsAuPanier + ' produit' + (p.produitsAuPanier > 1 ? 's' : '') + ' : ils seront conservés et contrôlés après l’envoi.' : 'Votre panier est vide.' }}</p>
+    @if (p.envoyeeLe) { <p class="alerte">Attention : cette liste a déjà été envoyée {{ date(p.envoyeeLe) }}.</p> }
+    @if (disponibles().length) {
+      <h2>À ajouter</h2>
+      <ul>
+        @for (a of disponibles(); track a.produitId) {
+          <li class="article">
+            @if (a.image) { <img [src]="a.image" alt="" /> }
+            <span>{{ a.nom }}@if (a.dejaPresent) { <small>Déjà dans le panier : {{ a.dejaPresent }}. Il y en aura {{ a.dejaPresent + a.nombre }}.</small> }</span>
+            <span class="nombre">× {{ a.nombre }}</span>
+          </li>
+        }
+      </ul>
+    }
+    @if (indisponibles().length) {
+      <h2>Indisponibles</h2>
+      <p>Ils ne seront pas envoyés. Vous pouvez choisir un autre produit dans la liste.</p>
+      <ul>
+        @for (a of indisponibles(); track a.produitId) {
+          <li class="article"><span>{{ a.nom }}@if (a.stock) { <small>Il n'en reste que {{ a.stock }}.</small> }</span><span class="nombre">× {{ a.nombre }}</span></li>
+        }
+      </ul>
+    }
+    @if (p.aCompleter.length) { <p class="note">À compléter dans la liste, non envoyés : {{ p.aCompleter.join(', ') }}.</p> }
+    <div class="actions">
+      @if (disponibles().length; as n) {
+        <button type="button" class="principal" [disabled]="occupe()" (click)="envoyer()">Ajouter {{ n }} produit{{ n > 1 ? 's' : '' }}@if (total()) { ({{ prix(total()) }}) }</button>
+      }
+      <a class="bouton" routerLink="/courses">Modifier la liste</a>
+    </div>
+  }
+  @case ('envoi') {
+    @let r = rapport()!;
+    <p role="status">Ajout des produits : {{ r.fait }} sur {{ r.total }}, puis contrôle du panier.</p>
+    <progress [value]="r.fait" [max]="r.total" aria-label="Avancement de l'envoi"></progress>
+  }
+  @case ('rapport') {
+    @let r = rapport()!;
+    @if (r.message) { <p class="alerte" role="alert">{{ r.message }}</p> }
+    @if (r.pertes.length) {
+      <div class="alerte" role="alert">
+        <h2>Des articles manquent dans votre panier</h2>
+        <p>Ils y étaient avant l'envoi. Rien n'est remis sans votre accord.</p>
+        <ul>
+          @for (x of r.pertes; track x.id) {
+            <li class="article"><span>{{ x.nom }}<small>{{ x.avant }} avant, {{ x.apres }} maintenant</small></span>
+              <button type="button" [disabled]="occupe()" (click)="remettre(x.id)">Remettre</button></li>
+          }
+        </ul>
+      </div>
+    } @else if (r.verifie) {
+      <p class="note">Panier contrôlé : tout ce qui s'y trouvait avant est toujours là.</p>
+    }
+    @if (r.verifie) {
+      @if (ajoutes().length) {
+        <h2>Ajoutés</h2>
+        <ul>@for (l of ajoutes(); track l.produitId) { <li class="article"><span>{{ l.nom }}</span><span class="nombre">× {{ l.ajoute }}</span></li> }</ul>
+      }
+      @if (nonAjoutes().length) {
+        <h2>Non ajoutés en entier</h2>
+        <ul>@for (l of nonAjoutes(); track l.produitId) { <li class="article"><span>{{ l.nom }}<small>{{ l.raison }}</small></span><span class="nombre">{{ l.ajoute ?? 0 }} / {{ l.demande }}</span></li> }</ul>
+      }
+    }
+    <p class="note">Choisissez votre créneau et payez sur le site Chronodrive.</p>
+    <div class="actions">
+      <a class="bouton principal" href="https://www.chronodrive.com/" target="_blank" rel="noopener noreferrer">Ouvrir Chronodrive</a>
+      <button type="button" [disabled]="occupe()" (click)="verifier()">Préparer un autre envoi</button>
+    </div>
+  }
+  @case ('echec') {
+    <div class="actions">
+      <button type="button" class="principal" (click)="verifier()">Réessayer</button>
+      <a class="bouton" routerLink="/courses">Retour à la liste</a>
+    </div>
+  }
+}

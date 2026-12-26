@@ -1,0 +1,72 @@
+<h1>Liste de courses</h1>
+@if (liste.error(); as erreur) {
+  <p class="erreur" role="alert">{{ message(erreur) }}</p>
+  <button type="button" (click)="liste.reload()">Réessayer</button>
+} @else if (!liste.hasValue()) {
+  <p role="status">Chargement…</p>
+} @else if (!liste.value().lignes.length) {
+  <p class="note">Aucune liste en cours. Composez votre menu, puis touchez « Préparer la liste de courses ».</p>
+  <a class="bouton principal" routerLink="/menu">Voir le menu</a>
+} @else {
+  @let l0 = liste.value();
+  @if (l0.envoyeeLe) { <p class="note info">Déjà envoyée au panier {{ date(l0.envoyeeLe) }}.</p> }
+  @if (l0.menuModifie) { <p class="note info">Le menu a changé depuis cette liste. <a routerLink="/menu">Refaire la liste</a></p> }
+  <p class="note">
+    @if (reglages.hasValue()) {
+      @if (reglages.value().magasin; as m) { Magasin : {{ m.nom }}. <a routerLink="/reglages">Réglages</a> }
+      @else { <a routerLink="/reglages">Choisissez votre magasin</a> pour associer des produits. }
+    }
+  </p>
+  <ul>
+    @for (l of l0.lignes; track l.ingredientId) {
+      <li [class.ecartee]="!l.coche">
+        <label class="titre">
+          <input type="checkbox" #case [checked]="l.coche" [disabled]="occupe()" (change)="cocher(l, case)" />
+          <span><strong>{{ l.nom }}</strong> {{ besoin(l.besoin) || 'à votre goût' }}@if (l.dePlacard) { <small class="badge">placard</small> }</span>
+        </label>
+        @if (l.coche) {
+          @if (l.produit; as p) {
+            <div class="produit">
+              @if (p.image) { <img [src]="p.image" alt="" loading="lazy" /> }
+              <div class="texte">
+                <span>{{ p.nom }}@if (p.marque) { - {{ p.marque }} }</span>
+                <small>{{ p.conditionnement }}@if (p.prix !== null) { · {{ prix(p.prix) }} }</small>
+                <a [routerLink]="['/courses/produit', l.ingredientId]" [queryParams]="{ nom: l.nom }" [attr.aria-label]="'Changer le produit pour ' + l.nom">Changer</a>
+              </div>
+            </div>
+            @if (l.calcul?.manque === 'poids') {
+              <form class="poids" (submit)="$event.preventDefault(); peser(l, poids.value)">
+                <label [for]="'poids-' + l.ingredientId">Combien pèse une pièce, en grammes ? Demandé une seule fois.</label>
+                <div><input #poids [id]="'poids-' + l.ingredientId" inputmode="decimal" autocomplete="off" /><button type="submit" [disabled]="occupe()">Valider</button></div>
+              </form>
+            }
+            <div class="pas" role="group" [attr.aria-label]="'Nombre à acheter pour ' + l.nom">
+              @let n = l.calcul?.nombre ?? 0;
+              <button type="button" class="icone" aria-label="Un de moins" [disabled]="occupe() || n <= 1" (click)="regler(l, n - 1)">−</button>
+              <output>{{ n || '?' }}</output>
+              <button type="button" class="icone" aria-label="Un de plus" [disabled]="occupe() || n >= 99" (click)="regler(l, n + 1)">+</button>
+              @if (l.nombreManuel !== null) {
+                <button type="button" class="lien" [disabled]="occupe()" (click)="regler(l, null)">Recalculer</button>
+              } @else if (l.calcul?.manque) {
+                <small class="erreur">Nombre à indiquer</small>
+              } @else if (l.calcul?.surplus && l.calcul?.unite) {
+                <small>{{ l.calcul?.approximatif ? 'environ ' : '' }}{{ base(l.calcul!.surplus!, l.calcul!.unite!) }} en plus</small>
+              }
+            </div>
+          } @else {
+            <a class="bouton choisir" [routerLink]="['/courses/produit', l.ingredientId]" [queryParams]="{ nom: l.nom }">Choisir un produit</a>
+          }
+        }
+      </li>
+    }
+  </ul>
+  <div class="barre">
+    @if (echec()) { <p class="erreur" role="alert">{{ echec() }}</p> }
+    @let b = bilan();
+    <p>
+      {{ b.pretes }} produit{{ b.pretes > 1 ? 's' : '' }} prêt{{ b.pretes > 1 ? 's' : '' }}@if (b.total) {, environ {{ prix(b.total) }}}
+      @if (b.aCompleter) { · {{ b.aCompleter }} à compléter }
+    </p>
+    @if (b.pretes) { <a class="bouton principal" routerLink="/courses/envoi">Envoyer au panier</a> }
+  </div>
+}

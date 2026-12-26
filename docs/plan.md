@@ -27,5 +27,5 @@ Relevé avant et après, ajouts un par un, rapport d'écarts, bouton « Remettre
 ## Hors première version
 Import de recettes depuis d'autres sites que Marmiton, planning par jour, suivi des stocks, autres enseignes.
 
-## Décision ouverte
-Fourniture du jeton Chronodrive, valable 120 minutes (bloque l'étape 5 seulement).
+## Reste à confirmer
+Un envoi réel depuis l'application avec le compte du foyer.

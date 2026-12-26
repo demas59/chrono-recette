@@ -33,7 +33,7 @@ export class IngredientsService {
     return Number(this.base.db.prepare('INSERT INTO ingredient (nom, cle) VALUES (?, ?)').run(nom, cle).lastInsertRowid);
   }
 
-  modifier(id: number, { nom, dePlacard }: { nom?: string; dePlacard?: boolean }) {
+  modifier(id: number, { nom, dePlacard, poidsPiece }: { nom?: string; dePlacard?: boolean; poidsPiece?: number | null }) {
     this.base.transaction(() => {
       this.exiger(id);
       if (nom !== undefined) {
@@ -41,6 +41,9 @@ export class IngredientsService {
         const autre = this.base.db.prepare('SELECT nom FROM ingredient WHERE cle = ? AND id <> ?').get(cle, id);
         if (autre) throw new ConflictException(`« ${String(autre.nom)} » existe déjà.`);
         this.base.db.prepare('UPDATE ingredient SET nom = ?, cle = ? WHERE id = ?').run(nom, cle, id);
+      }
+      if (poidsPiece !== undefined) {
+        this.base.db.prepare('UPDATE ingredient SET poids_piece = ? WHERE id = ?').run(poidsPiece, id);
       }
       if (dePlacard !== undefined) {
         this.base.db.prepare('UPDATE ingredient SET de_placard = ? WHERE id = ?').run(dePlacard ? 1 : 0, id);
@@ -53,6 +56,9 @@ export class IngredientsService {
       this.exiger(id);
       if (this.base.db.prepare('SELECT 1 FROM recette_ingredient WHERE ingredient_id = ? LIMIT 1').get(id)) {
         throw new ConflictException('Cet ingrédient est utilisé dans une recette.');
+      }
+      if (this.base.db.prepare('SELECT 1 FROM course WHERE ingredient_id = ?').get(id)) {
+        throw new ConflictException('Cet ingrédient est dans la liste de courses.');
       }
       this.base.db.prepare('DELETE FROM ingredient WHERE id = ?').run(id);
     });

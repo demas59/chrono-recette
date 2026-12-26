@@ -26,6 +26,8 @@ h2 { margin: 1.75rem 0 0.75rem; font-size: 1.25rem; }
 p { color: var(--texte-doux); }
 .erreur { margin: 0.25rem 0; color: var(--erreur); }
 
+a { color: var(--accent); }
+
 button, .bouton {
   display: inline-flex;
   align-items: center;
@@ -62,3 +64,13 @@ input:not([type='checkbox'], [type='file']), select, textarea {
 textarea { resize: vertical; }
 [aria-invalid='true'] { border-color: var(--erreur); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+small { color: var(--texte-doux); }
+input[type='checkbox'] { flex: none; width: 1.5rem; height: 1.5rem; margin: 0; accent-color: var(--accent); }
+.badge { margin-left: 0.4rem; padding: 0.1rem 0.45rem; border: 1px solid var(--bordure); border-radius: 1rem; }
+
+/* Réglage par pas : − nombre + */
+.pas { display: flex; align-items: center; gap: 0.5rem; }
+.pas output { min-width: 5.5rem; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+.liste { margin: 1rem 0 0; padding: 0; list-style: none; }
+.liste li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; padding: 0.75rem 0; border-bottom: 1px solid var(--bordure); }

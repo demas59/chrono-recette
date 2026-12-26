@@ -1,14 +1,18 @@
 // Imite Home Assistant en local : page hôte avec cadre, chemin d'accès préfixé, en-têtes d'identité.
+// Chronodrive : produits réels, mais panier anonyme (voir faux-compte.mjs). N'importe quel jeton non expiré convient.
 // Usage : node outils/faux-ingress.mjs   (après npm run build dans recettes/web et recettes/server)
 import { spawn } from 'node:child_process';
 import http from 'node:http';
 import { fileURLToPath } from 'node:url';
+import { demarrerFauxCompte } from './faux-compte.mjs';
 
 const chemin = (p) => fileURLToPath(new URL(p, import.meta.url));
 const PORT = Number(process.env.PORT ?? 8123);
 const PORT_APP = 8099;
+const PORT_CHRONODRIVE = 8098;
 const PREFIXE = '/api/hassio_ingress/jeton-de-test_1';
 
+const viderPanier = demarrerFauxCompte(PORT_CHRONODRIVE);
 const serveur = spawn(process.execPath, [chemin('../recettes/server/dist/main.js')], {
   stdio: 'inherit',
   env: {
@@ -18,9 +22,10 @@ const serveur = spawn(process.execPath, [chemin('../recettes/server/dist/main.js
     DOSSIER_DONNEES: chemin('../.donnees'),
     DOSSIER_WEB: chemin('../recettes/web/dist/web/browser'),
     VERSION_APP: 'locale',
+    API_CHRONODRIVE: `http://127.0.0.1:${PORT_CHRONODRIVE}`,
   },
 });
-serveur.on('exit', (code) => process.exit(code ?? 1));
+serveur.on('exit', async (code) => { await viderPanier(); process.exit(code ?? 1); });
 for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => serveur.kill());
 
 http

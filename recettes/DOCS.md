@@ -20,6 +20,26 @@ Les recettes importées restent chez vous et gardent un lien vers la page d'orig
 
 Dans « Ingrédients », cochez ce que vous avez toujours chez vous.
 
+## Menu et courses
+
+1. Dans une recette, réglez les portions, puis « Ajouter au menu ».
+2. Dans « Menu », touchez « Préparer la liste de courses ».
+3. Dans « Courses », choisissez un produit pour chaque ingrédient. Ce choix est retenu.
+4. « Envoyer au panier » montre ce qui va être ajouté. Rien ne part avant votre confirmation.
+
+Le créneau et le paiement se font toujours sur le site Chronodrive.
+
+## Connexion à Chronodrive
+
+Dans « Courses », puis « Réglages » :
+
+- choisissez votre magasin. La première personne qui le choisit sera la seule à pouvoir en changer ;
+- installez le favori « Copier mon jeton » dans le navigateur où vous utilisez Chronodrive.
+
+Le jeton donne accès à votre compte pendant deux heures au plus. Il reste en mémoire, séparé pour chaque
+utilisateur de Home Assistant, et disparaît au redémarrage. Ne le collez nulle part ailleurs.
+L'application n'utilise que la recherche de produits et le panier : jamais les commandes ni les paiements.
+
 ## Sauvegardes
 
 Les recettes et les photos sont dans le dossier privé de l'application et font partie de ses sauvegardes.

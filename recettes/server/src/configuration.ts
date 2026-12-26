@@ -9,6 +9,8 @@ export interface Configuration {
   /** Seule adresse autorisée à se connecter : le proxy Ingress du Supervisor. */
   adresseIngress: string;
   version: string;
+  /** Remplace l'API de Chronodrive pour les essais. */
+  apiChronodrive?: string;
 }
 
 export function lireConfiguration(env: NodeJS.ProcessEnv = process.env): Configuration {
@@ -18,5 +20,6 @@ export function lireConfiguration(env: NodeJS.ProcessEnv = process.env): Configu
     dossierWeb: resolve(env.DOSSIER_WEB ?? 'web'),
     adresseIngress: env.ADRESSE_INGRESS ?? '172.30.32.2',
     version: env.VERSION_APP ?? 'dev',
+    apiChronodrive: env.API_CHRONODRIVE,
   };
 }

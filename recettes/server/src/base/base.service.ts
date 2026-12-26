@@ -26,6 +26,12 @@ export class BaseService implements OnModuleDestroy {
     return ligne?.valeur as string | undefined;
   }
 
+  /** null efface le réglage. */
+  ecrireReglage(cle: string, valeur: string | null) {
+    if (valeur === null) this.db.prepare('DELETE FROM reglage WHERE cle = ?').run(cle);
+    else this.db.prepare('INSERT OR REPLACE INTO reglage (cle, valeur) VALUES (?, ?)').run(cle, valeur);
+  }
+
   /** Tout réussit ou rien n'est enregistré. L'action doit être synchrone. */
   transaction<T>(action: () => T): T {
     this.db.exec('BEGIN IMMEDIATE');

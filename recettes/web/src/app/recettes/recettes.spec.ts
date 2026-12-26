@@ -33,6 +33,7 @@ describe('Détail', () => {
     f.componentRef.setInput('id', '7');
     TestBed.tick();
     http.expectOne('api/recettes/7').flush(crepes);
+    http.expectOne('api/menu').flush([]);
     await f.whenStable();
     expect(f.nativeElement.textContent).toContain('250\u00a0g');
     expect(f.nativeElement.textContent).toContain('placard');
@@ -40,6 +41,9 @@ describe('Détail', () => {
     bouton(f, 'Une portion de plus').click();
     await f.whenStable();
     expect(f.nativeElement.textContent).toContain('375\u00a0g');
+    bouton(f, 'Ajouter au menu').click();
+    const ajout = http.expectOne('api/menu/7');
+    expect([ajout.request.method, ajout.request.body]).toEqual(['PUT', { portions: 6 }]);
   });
 });
 

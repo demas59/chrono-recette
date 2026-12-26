@@ -1,5 +1,5 @@
 name: Recettes
-version: "0.3.0"
+version: "0.4.0"
 slug: recettes
 description: Recettes du foyer, menu de la semaine et courses Chronodrive
 image: ghcr.io/demas59/recettes

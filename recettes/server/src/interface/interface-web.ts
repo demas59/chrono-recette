@@ -6,7 +6,7 @@ import { lirePrefixe } from '../acces/ingress.js';
 const CSP = [
   "default-src 'self'",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  "img-src 'self' data: blob: https://static1.chronodrive.com",
   "object-src 'none'",
   "base-uri 'self'",
   "frame-ancestors 'self'", // Ingress affiche l'application dans une page de la même origine.

@@ -1,5 +1,12 @@
 # Versions
 
+## 0.4.0
+
+- Menu de la semaine, avec un nombre de portions par recette.
+- Liste de courses additionnée par ingrédient, sans les ingrédients de placard.
+- Association d'un produit Chronodrive à chaque ingrédient, retenue d'une semaine à l'autre, et calcul du nombre de paquets.
+- Envoi au panier Chronodrive, avec contrôle du panier avant et après.
+
 ## 0.3.0
 
 - Import d'une recette depuis un lien Marmiton, photo comprise, avec relecture avant l'enregistrement.

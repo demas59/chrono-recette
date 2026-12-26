@@ -31,3 +31,20 @@ export function ecrireQuantite(quantite: number | null, unite: Unite | null): st
   const affichage = UNITES.find((u) => u.valeur === unite)?.affichage;
   return affichage ? `${nombre}\u00a0${affichage}` : nombre;
 }
+
+/** Quantité en unité de base, écrite dans l'unité la plus lisible : 1 200 g devient « 1,2 kg ». */
+export function ecrireBase(quantite: number, unite: 'g' | 'ml' | 'piece'): string {
+  if (unite === 'piece') return `${ecrireQuantite(quantite, 'piece')}\u00a0pièce${quantite >= 2 ? 's' : ''}`;
+  if (quantite >= 1000) return ecrireQuantite(quantite / 1000, unite === 'g' ? 'kg' : 'l');
+  return ecrireQuantite(quantite, unite);
+}
+
+export function ecrireBesoin({ g, ml, pieces }: { g: number; ml: number; pieces: number }): string {
+  return [g && ecrireBase(g, 'g'), ml && ecrireBase(ml, 'ml'), pieces && ecrireBase(pieces, 'piece')].filter(Boolean).join(' + ');
+}
+
+const euros = new Intl.NumberFormat('fr', { style: 'currency', currency: 'EUR' });
+export const ecrirePrix = (prix: number) => euros.format(prix);
+
+const jour = new Intl.DateTimeFormat('fr', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+export const ecrireDate = (iso: string) => jour.format(new Date(iso));

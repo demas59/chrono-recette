@@ -42,4 +42,30 @@ export const migrations: string[] = [
    CREATE INDEX photo_par_recette ON photo (recette_id, position);`,
 
   `ALTER TABLE recette ADD COLUMN source TEXT;`,
+
+  `ALTER TABLE ingredient ADD COLUMN poids_piece REAL CHECK (poids_piece > 0);
+   CREATE TABLE association (
+     ingredient_id INTEGER PRIMARY KEY REFERENCES ingredient (id) ON DELETE CASCADE,
+     produit_id TEXT NOT NULL,
+     nom TEXT NOT NULL,
+     marque TEXT,
+     conditionnement TEXT,
+     unite TEXT CHECK (unite IN ('g', 'ml', 'piece')),
+     contenu REAL NOT NULL,
+     poids REAL,
+     prix REAL,
+     image TEXT
+   ) STRICT;
+   CREATE TABLE menu (
+     recette_id INTEGER PRIMARY KEY REFERENCES recette (id) ON DELETE CASCADE,
+     portions INTEGER NOT NULL CHECK (portions > 0)
+   ) STRICT;
+   CREATE TABLE course (
+     ingredient_id INTEGER PRIMARY KEY REFERENCES ingredient (id),
+     g REAL NOT NULL,
+     ml REAL NOT NULL,
+     pieces REAL NOT NULL,
+     coche INTEGER NOT NULL CHECK (coche IN (0, 1)),
+     nombre INTEGER CHECK (nombre > 0)
+   ) STRICT;`,
 ];

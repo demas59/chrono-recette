@@ -4,7 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { Confirmation } from '../commun/confirmation';
 import { messageErreur } from '../commun/erreur';
-import { Recette } from '../commun/modeles';
+import { Recette, RecetteAuMenu } from '../commun/modeles';
 import { ecrireQuantite } from '../commun/quantite';
 
 @Component({
@@ -35,6 +35,14 @@ import { ecrireQuantite } from '../commun/quantite';
       @if (portions() !== r.portions) {
         <p class="note">Quantités recalculées. La recette est écrite pour {{ r.portions }}. <button type="button" class="lien" (click)="portions.set(r.portions)">Revenir à {{ r.portions }}</button></p>
       }
+      <div class="menu">
+        @if (auMenu(); as m) {
+          <p>Au menu pour {{ m.portions }} portion{{ m.portions > 1 ? 's' : '' }}. <a routerLink="/menu">Voir le menu</a></p>
+        }
+        @if (auMenu()?.portions !== portions()) {
+          <button type="button" class="principal" [disabled]="ajout() || !menu.hasValue()" (click)="ajouterAuMenu(r)">{{ auMenu() ? 'Mettre à jour' : 'Ajouter au menu' }} ({{ portions() }} portion{{ portions() > 1 ? 's' : '' }})</button>
+        }
+      </div>
       <ul class="ingredients">
         @for (ligne of lignes(); track $index) {
           <li><span class="quantite">{{ ligne.quantite }}</span><span>{{ ligne.nom }}@if (ligne.dePlacard) { <small>placard</small> }</span></li>
@@ -70,6 +78,9 @@ import { ecrireQuantite } from '../commun/quantite';
     .portions { display: flex; align-items: center; gap: 0.75rem; }
     .portions button { width: 2.75rem; padding: 0; font-size: 1.25rem; }
     output { min-width: 6.5rem; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .menu { margin-top: 0.75rem; }
+    .menu a { color: inherit; }
+    .menu button { margin-top: 0.25rem; }
     .note { margin-top: 0.5rem; font-size: 0.9rem; }
     .ingredients { margin: 0.75rem 0 0; padding: 0; list-style: none; }
     .ingredients li { display: flex; gap: 1rem; padding: 0.6rem 0; border-bottom: 1px solid var(--bordure); overflow-wrap: anywhere; }
@@ -101,9 +112,25 @@ export class DetailRecette {
       quantite: ecrireQuantite(i.quantite === null ? null : i.quantite * facteur, i.unite),
     }));
   });
+  protected readonly menu = httpResource<RecetteAuMenu[]>(() => 'api/menu');
+  protected readonly auMenu = computed(() => (this.menu.hasValue() ? this.menu.value().find((m) => m.id === Number(this.id())) : undefined));
+  protected readonly ajout = signal(false);
   protected readonly suppression = signal(false);
   protected readonly echec = signal('');
   protected readonly message = messageErreur;
+
+  protected async ajouterAuMenu({ id }: Recette) {
+    this.ajout.set(true);
+    this.echec.set('');
+    try {
+      await firstValueFrom(this.http.put(`api/menu/${id}`, { portions: this.portions() }));
+      this.menu.reload();
+    } catch (erreur) {
+      this.echec.set(messageErreur(erreur));
+    } finally {
+      this.ajout.set(false);
+    }
+  }
 
   protected async supprimer({ id, nom }: Recette) {
     if (!(await this.confirmation.demander(`Supprimer « ${nom} » et ses photos\u00a0? Cette action est définitive.`, 'Supprimer'))) return;

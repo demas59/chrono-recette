@@ -10,7 +10,7 @@ export const nomIngredient = z
   .max(80)
   .refine((nom) => cleIngredient(nom) !== '', 'nom vide');
 
-const modification = z.strictObject({ nom: nomIngredient.optional(), dePlacard: z.boolean().optional() });
+const modification = z.strictObject({ nom: nomIngredient.optional(), dePlacard: z.boolean().optional(), poidsPiece: z.number().positive().max(50_000).nullable().optional() });
 
 @Controller('api/ingredients')
 export class IngredientsController {

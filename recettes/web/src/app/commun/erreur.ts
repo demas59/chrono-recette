@@ -9,3 +9,8 @@ export function messageErreur(erreur: unknown): string {
   }
   return "L'opération a échoué. Réessayez.";
 }
+
+/** Code donné par le serveur pour proposer la bonne action (« jeton », « magasin »). */
+export function codeErreur(erreur: unknown): string | null {
+  return erreur instanceof HttpErrorResponse && typeof erreur.error?.code === 'string' ? erreur.error.code : null;
+}
